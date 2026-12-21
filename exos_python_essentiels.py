@@ -51,7 +51,15 @@ def compter_mots(texte):
     Les mots sont séparés par des espaces, on ignore la casse (tout en minuscules).
     compter_mots("Le chat et le chien") -> {"le": 2, "chat": 1, "et": 1, "chien": 1}
     """
-    raise NotImplementedError
+    texte_mini=texte.lower()
+    L=texte_mini.split()
+    compteur={}
+    for mot in L:
+        if mot in compteur:
+            compteur[mot]+=1
+        else:
+            compteur[mot]=1
+    return compteur
 
 
 def top_k(frequences, k):
@@ -60,7 +68,8 @@ def top_k(frequences, k):
     En cas d'égalité, ordre alphabétique.
     top_k({"a": 1, "b": 5, "c": 5, "d": 2}, 3) -> ["b", "c", "d"]
     """
-    raise NotImplementedError
+    L=sorted(frequences, key=lambda mot: (-frequences[mot],mot))
+    return L[:k]
 
 
 # ---------------------------------------------------------------------------
@@ -71,21 +80,42 @@ def produit_scalaire(u, v):
     """Ex 5. Produit scalaire de deux vecteurs (listes de même longueur).
     produit_scalaire([1, 2, 3], [4, 5, 6]) -> 32
     """
-    raise NotImplementedError
+    ps=0
+    i=0
+    while i<len(u):
+        ps+=u[i]*v[i]
+        i+=1
+    return ps
+    
 
 
 def indices_du_max(valeurs):
     """Ex 6. Renvoie la liste des indices où se trouve la valeur maximale.
     indices_du_max([3, 7, 2, 7, 1]) -> [1, 3]
     """
-    raise NotImplementedError
+    L=[]
+    i_max=0
+    for i in range(1,len(valeurs)):
+        if valeurs[i_max]<valeurs[i]:
+            i_max=i
+    for i in range(len(valeurs)):
+        if valeurs[i_max]==valeurs[i]:
+            L.append(i)
+    return L
 
 
 def transposer(matrice):
     """Ex 7. Transpose une matrice donnée comme liste de lignes.
     transposer([[1, 2, 3], [4, 5, 6]]) -> [[1, 4], [2, 5], [3, 6]]
     """
-    raise NotImplementedError
+    resultat=[]
+    for j in range(len(matrice[0])):
+        ligne=[]
+        for i in range(len(matrice)):
+            ligne.append(matrice[i][j])
+        resultat.append(ligne)
+    return resultat
+    
 
 
 def produit_matriciel(A, B):
@@ -94,7 +124,20 @@ def produit_matriciel(A, B):
     produit_matriciel([[1, 2], [3, 4]], [[5, 6], [7, 8]]) -> [[19, 22], [43, 50]]
     Indice de réflexion : l'exercice 5 et l'exercice 7 peuvent t'aider.
     """
-    raise NotImplementedError
+    C=[]
+    m=len(B)
+    for i in range(len(A)):
+        ligne=[]
+        for j in range(len(B[0])):
+            cij=0
+            k=0
+            while k<m:
+                cij+=A[i][k]*B[k][j]
+                k+=1
+            ligne.append(cij)
+        C.append(ligne)
+    return C
+    
 
 
 # ---------------------------------------------------------------------------

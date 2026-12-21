@@ -1,21 +1,20 @@
 import chess.pgn
 
-PSEUDO = "lukar_ici"     # remplace par ton pseudo chess.com
+PSEUDO = "lukar_ici"   #
 
 nb_parties = 0
-premiers_coups = {}       # rempli au fur et à mesure, ex. {"e4": 57, "d4": 12}
+premiers_coups = {}
+toutes_les_parties = []
 
+# ===== Étape 1 : lire les parties =====
 with open("parties.pgn", encoding="utf-8") as f:
     while True:
         partie = chess.pgn.read_game(f)
-        if partie is None:      # plus de parties : on sort de la boucle
+        if partie is None:
             break
-        nb_parties+=1
 
-        # --- A. Compter les parties ---
-        # À TOI : ajoute 1 à nb_parties
+        nb_parties += 1
 
-        # Les infos de la partie (déjà fait pour toi)
         blanc = partie.headers["White"]
         noir = partie.headers["Black"]
         resultat = partie.headers["Result"]
@@ -26,17 +25,35 @@ with open("parties.pgn", encoding="utf-8") as f:
             coups.append(plateau.san(coup))
             plateau.push(coup)
 
-        if nb_parties==1:
-            print(f"{blanc} contre {noir}",resultat,"".join(coups))
-        # --- B. Afficher la première partie ---
-        # À TOI : si c'est la première partie, affiche les joueurs, le résultat et les coups
-        if blanc.lower()==PSEUDO.lower() and len(coups)!=0:
-            premiers_coups[coups[0]]=premiers_coups.get(coups[0],0) + 1        # --- C. Compter tes premiers coups avec les blancs ---
-        # À TOI : si TU avais les blancs ET que la partie contient au moins un coup,
-        #         ajoute 1 au compteur de son premier coup dans premiers_coups
+        # Afficher la première partie
+        if nb_parties == 1:
+            print(f"{blanc} contre {noir} : {resultat}")
+            print(" ".join(coups))
 
-# --- D. Le bilan (déjà fait pour toi) ---
+        # Compter mes premiers coups avec les blancs
+        if blanc.lower() == PSEUDO.lower() and len(coups) > 0:
+            premiers_coups[coups[0]] = premiers_coups.get(coups[0], 0) + 1
+
+        toutes_les_parties.append(coups)
+
 print(f"\nNombre de parties : {nb_parties}")
-print("Tes premiers coups avec les blancs :")
+print("Mes premiers coups avec les blancs :")
 for c, n in sorted(premiers_coups.items(), key=lambda x: x[1], reverse=True):
     print(f"  {c} : {n}")
+
+# ===== Étape 2 : vocabulaire =====
+tous_les_coups = set()
+for coups in toutes_les_parties:
+    tous_les_coups.update(coups)
+
+vocab = ["."] + sorted(tous_les_coups)   # "." = début ou fin de partie
+print(f"\nTaille du vocabulaire : {len(vocab)}")
+
+stoi = {coup: i for i, coup in enumerate(vocab)}   # coup -> numéro
+itos = {i: coup for i, coup in enumerate(vocab)}   # numéro -> coup
+
+premiere = toutes_les_parties[0]
+encodee = [stoi[c] for c in premiere]
+decodee = [itos[n] for n in encodee]
+print("Début de la première partie encodée :", encodee[:10])
+print("Décodage correct :", decodee == premiere)
